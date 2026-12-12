@@ -1,0 +1,22 @@
+# Aposentei!
+
+> Plataforma de apoio documental e previdenciário por assinatura (60 serviços em 5 frentes) com linguagem comercial focada em cada perfil, potencial de mercado, ganho de margem e gestão, planos acessíveis e credibilidade.
+
+## Páginas por Perfil
+- [Segurado do INSS — Análise Gratuita](https://aposenteiapp.com.br/perfil-consumidor)
+- [Advogado — Link Gratuito 24h](https://aposenteiapp.com.br/perfil-advogado)
+- [Contador — Link Gratuito 24h](https://aposenteiapp.com.br/perfil-contabil)
+- [Empresa — Link Gratuito 24h](https://aposenteiapp.com.br/perfil-empresa)
+
+## Páginas e Acessos Principais (Guia Oficial)
+- [Página Inicial](https://aposenteiapp.com.br/)
+- [Assinar](https://aposenteiapp.com.br/assinar)
+- [Usar no computador (versão web completa)](https://aposenteiapp.com.br/app)
+- [Entrar / Criar conta (web)](https://aposenteiapp.com.br/entrar)
+- [Planos dentro do app (web)](https://aposenteiapp.com.br/planos)
+- [Pagamentos (web)](https://aposenteiapp.com.br/pagamentos)
+- [Baixar o app / Começar agora (QR Code)](https://api.aposenteiapp.com.br)
+- [Sobre](https://aposenteiapp.com.br/sobre)
+- [Contato](https://aposenteiapp.com.br/contato)
+- [Termos de Uso](https://aposenteiapp.com.br/termos)
+- [Política de Privacidade](https://aposenteiapp.com.br/privacidade)

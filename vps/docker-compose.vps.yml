@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  aposentei-site:
+    build:
+      context: ..
+      dockerfile: vps/Dockerfile.site
+    container_name: aposentei_site
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    env_file:
+      - ../.env
+    environment:
+      - PORT=3000
+      - EVOLUTION_API_URL=https://whats.aposentei.com.br
+      - EVOLUTION_API_KEY=Ap0s3nt3i_Ev0_2026_950f45f91b64fc49092b50f5
+      - EVOLUTION_INSTANCE=aposentei
+    depends_on:
+      - evolution-api
+    networks:
+      - aposentei_net
+
+  evolution-api:
+    image: atendai/evolution-api:v2.3.7
+    container_name: aposentei_evolution_api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_PORT=8080
+      - AUTHENTICATION_TYPE=apikey
+      - AUTHENTICATION_API_KEY=Ap0s3nt3i_Ev0_2026_950f45f91b64fc49092b50f5
+      - AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES=true
+      - CONFIG_SESSION_PHONE_CLIENT=Aposentei
+      - CONFIG_SESSION_PHONE_NAME=Chrome
+    volumes:
+      - evolution_instances:/evolution/instances
+    networks:
+      - aposentei_net
+
+volumes:
+  evolution_instances:
+
+networks:
+  aposentei_net:
+    driver: bridge

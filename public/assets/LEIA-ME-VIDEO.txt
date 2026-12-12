@@ -1,0 +1,2 @@
+O vídeo nativo video-aposentei.mp4 já está integrado diretamente no pacote em public/assets/video-aposentei.mp4.
+Link de backup no Google Drive: https://drive.google.com/file/d/1QxGrzV57kgYHzI3r2-HjLg2XjTSR0fSK/preview

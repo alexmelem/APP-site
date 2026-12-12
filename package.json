@@ -1,0 +1,12 @@
+{
+  "name": "aposentei-site",
+  "version": "1.0.0",
+  "description": "Site oficial Aposentei! com layout v38, API integrada e m\u00f3dulo CRM em server/index.js",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

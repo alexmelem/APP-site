@@ -1,0 +1,24 @@
+{
+  "name": "Aposentei MCP Server Card",
+  "version": "1.0.0",
+  "endpoint": "https://aposenteiapp.com.br/mcp",
+  "description": "Cartão de servidor MCP (SEP-1649) da plataforma Aposentei!",
+  "capabilities": {
+    "tools": [
+      {
+        "name": "select_aposentei_profile",
+        "description": "Navega para a página dedicada do perfil selecionado (consumidor, advogado, contabil ou empresa)."
+      }
+    ],
+    "resources": [
+      {
+        "uri": "https://aposenteiapp.com.br/llms.txt",
+        "name": "llms.txt"
+      },
+      {
+        "uri": "https://aposenteiapp.com.br/sitemap.xml",
+        "name": "sitemap.xml"
+      }
+    ]
+  }
+}

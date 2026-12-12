@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PC5PPXT9"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
+<title>Página não encontrada (404) — Aposentei!</title>
+</head>
+<body style="font-family:system-ui,sans-serif;text-align:center;padding:60px 20px;color:#16325C;">
+<h1>404 — Página não encontrada</h1>
+<p>A URL solicitada não existe neste domínio.</p>
+<p><a href="/">Voltar para a página inicial</a></p>
+<script>window.APOSENTEI_API_BASE = "https://api.aposenteiapp.com.br/api";</script>
+<script id="aposentei-v40-api-bridge">
+(function () {
+  var API_BASE = window.APOSENTEI_API_BASE || "https://api.aposenteiapp.com.br/api";
+  window.APOSENTEI_API_BASE = API_BASE;
+  window.AposenteiApi = {
+    baseUrl: API_BASE,
+    getToken: function () {
+      try { return localStorage.getItem("aposentei_token") || ""; } catch (e) { return ""; }
+    },
+    setToken: function (tok) {
+      try { if (tok) localStorage.setItem("aposentei_token", tok); } catch (e) {}
+    },
+    request: async function (endpoint, options) {
+      options = options || {};
+      var headers = Object.assign({ "Content-Type": "application/json" }, options.headers || {});
+      var token = this.getToken();
+      if (token && !headers["Authorization"]) { headers["Authorization"] = "Bearer " + token; }
+      var url = endpoint.indexOf("http") === 0 ? endpoint : (API_BASE + (endpoint.charAt(0) === "/" ? endpoint : "/" + endpoint));
+      var res = await fetch(url, Object.assign({}, options, { headers: headers }));
+      var raw = await res.text();
+      var data;
+      try { data = JSON.parse(raw); } catch (e) { data = raw; }
+      if (!res.ok) { var err = new Error(typeof data === "string" ? data : JSON.stringify(data)); err.status = res.status; throw err; }
+      return data;
+    },
+    getPlanos: function () { return this.request("/planos", { method: "GET" }); },
+    submitTriage: function (payload) { return this.request("/triage", { method: "POST", body: JSON.stringify(payload || {}) }); },
+    login: function (email, password) {
+      return this.request("/auth/login", { method: "POST", body: JSON.stringify({ email: email, password: password }) }).then(function (d) {
+        var tok = d && (d.access_token || d.token);
+        if (tok) window.AposenteiApi.setToken(tok);
+        return d;
+      });
+    },
+    register: function (name, email, password, perfil) {
+      return this.request("/auth/register", { method: "POST", body: JSON.stringify({ name: name, email: email, password: password, perfil: perfil || "consumidor" }) }).then(function (d) {
+        var tok = d && (d.access_token || d.token);
+        if (tok) window.AposenteiApi.setToken(tok);
+        return d;
+      });
+    },
+    serviceDistribution: {
+      total: 60,
+      families: ["Leitura e conferência", "Correção", "Cálculo", "Entrega", "Acompanhamento"],
+      profiles: { consumidor: 12, advogado: 18, contabil: 20, empresa: 10 }
+    }
+  };
+})();
+</script>
+<script id="aposentei-v41-crm-module">
+(function () {
+  var STORAGE_KEY = "aposentei_crm_v1";
+  function readLocal() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      var parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && Array.isArray(parsed.leads)) { return parsed; }
+    } catch (e) {}
+    return { leads: [], activities: [] };
+  }
+  function writeLocal(data) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (e) {}
+  }
+  window.AposenteiCrm = {
+    stages: ["novo", "qualificado", "proposta", "convertido", "perdido"],
+    listLeads: async function () {
+      try {
+        var r = await fetch("https://api.aposenteiapp.com.br/api/crm/leads");
+        if (r.ok) {
+          var d = await r.json();
+          if (d && Array.isArray(d.leads)) { writeLocal({ leads: d.leads, activities: readLocal().activities }); return d.leads; }
+        }
+      } catch (e) {}
+      return readLocal().leads;
+    },
+    createLead: async function (lead) {
+      var local = readLocal();
+      var item = Object.assign({
+        id: "lead_" + Date.now(),
+        nome: lead.nome || lead.name || "Contato",
+        email: lead.email || "",
+        telefone: lead.telefone || lead.phone || "",
+        perfil: lead.perfil || "consumidor",
+        stage: lead.stage || "novo",
+        origem: lead.origem || "site",
+        observacoes: lead.observacoes || "",
+        createdAt: new Date().toISOString()
+      }, lead);
+      local.leads.unshift(item);
+      writeLocal(local);
+      try {
+        var res = await fetch("https://api.aposenteiapp.com.br/api/crm/leads", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(item)
+        });
+        if (res.ok) { var srv = await res.json(); if (srv && srv.lead) return srv.lead; }
+      } catch (e) {}
+      return item;
+    },
+    updateLead: async function (id, patch) {
+      var local = readLocal();
+      var updated = null;
+      local.leads = local.leads.map(function (l) {
+        if (l.id === id) { updated = Object.assign({}, l, patch, { updatedAt: new Date().toISOString() }); return updated; }
+        return l;
+      });
+      writeLocal(local);
+      try {
+        await fetch("https://api.aposenteiapp.com.br/api/crm/leads/" + encodeURIComponent(id), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patch || {})
+        });
+      } catch (e) {}
+      return updated;
+    },
+    deleteLead: async function (id) {
+      var local = readLocal();
+      local.leads = local.leads.filter(function (l) { return l.id !== id; });
+      writeLocal(local);
+      try {
+        await fetch("https://api.aposenteiapp.com.br/api/crm/leads/" + encodeURIComponent(id), { method: "DELETE" });
+      } catch (e) {}
+      return true;
+    },
+    addActivity: async function (act) {
+      var local = readLocal();
+      var entry = Object.assign({ id: "act_" + Date.now(), done: false, createdAt: new Date().toISOString() }, act || {});
+      local.activities.unshift(entry);
+      writeLocal(local);
+      try {
+        await fetch("https://api.aposenteiapp.com.br/api/crm/activities", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+      } catch (e) {}
+      return entry;
+    }
+  };
+})();
+</script>
+</body>
+</html>
